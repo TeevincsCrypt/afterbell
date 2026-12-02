@@ -162,7 +162,7 @@ export default function DashboardPage() {
       </div>
 
       {/* Right rail — agent activity */}
-      <aside className="xl:sticky xl:top-4 xl:h-[calc(100vh-120px)]">
+      <aside className="xl:sticky xl:top-24 xl:h-[calc(100vh-120px)]">
         <Card className="flex h-full flex-col p-4">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="text-[17px] font-semibold tracking-tight text-ink">Agent activity</h2>

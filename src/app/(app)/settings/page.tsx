@@ -1,11 +1,11 @@
 "use client";
 
 import { useAccount } from "wagmi";
-import { ConnectButton } from "@rainbow-me/rainbowkit";
 import { FlaskConical, KeyRound, LogOut, Network, Plug, ShieldCheck } from "lucide-react";
 import { useSession } from "@/lib/client/session";
 import { chainName, configuredChainIds, getDeployment } from "@/lib/config/chains";
 import { PageHeader } from "@/components/shell/app-shell";
+import { WalletButton } from "@/components/shell/wallet-button";
 import { Address, StoreBadge } from "@/components/ui/bits";
 import { Badge, Button, Card, CardHeader, Notice } from "@/components/ui/primitives";
 
@@ -39,7 +39,7 @@ export default function SettingsPage() {
                 </Button>
               </span>
             </Row>
-            <Row label="Connected wallet"><ConnectButton showBalance={false} chainStatus="full" accountStatus="address" /></Row>
+            <Row label="Connected wallet"><WalletButton /></Row>
             <Row label="Verified owner">{session?.wallet ? <Address value={session.wallet.address} chainId={session.wallet.chainId} /> : <span className="text-subtle">Not verified</span>}</Row>
             {isConnected && mode === "live" && !ready && <Row label="Verification"><Button size="sm" variant="accent" loading={signingIn} onClick={signIn}>Verify with signature</Button></Row>}
             {session?.wallet && <Row label="Sign out"><Button size="sm" variant="danger" onClick={signOut}><LogOut className="h-3.5 w-3.5" /> Sign out & disconnect</Button></Row>}

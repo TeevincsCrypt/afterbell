@@ -5,12 +5,13 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import {
   ArrowRight, ArrowUp, Bot, Building2, CheckCircle2, CircleDollarSign, Clock3, Cpu, FileSearch, FlaskConical, GitBranch, Inbox, Landmark,
-  LayoutGrid, LineChart, Lock, PauseCircle, Radar, Scale, Search, Settings, ShieldCheck, Sparkles, Target, User, Wallet,
+  LineChart, Lock, PauseCircle, Radar, Scale, Search, ShieldCheck, Sparkles, Target, User,
 } from "lucide-react";
 import { useSession } from "@/lib/client/session";
 import { cn } from "@/lib/cn";
 import { AgentAvatar, Logo, Spark } from "@/components/ui/bits";
 import { Badge, Button, buttonStyles } from "@/components/ui/primitives";
+import { TopNav } from "@/components/shell/top-nav";
 
 const GITHUB = "https://github.com/TeevincsCrypt/afterbell";
 const DOCS = `${GITHUB}#readme`;
@@ -33,64 +34,7 @@ function useLaunchDemo() {
   };
 }
 
-function Nav() {
-  const demo = useLaunchDemo();
-  return (
-    <header className="sticky top-0 z-30 border-b border-white/60 bg-white/70 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
-        <Link href="/"><Logo /></Link>
-        <nav className="hidden items-center gap-7 text-[13.5px] text-muted md:flex">
-          <a href="#protocol" className="hover:text-ink">Protocol</a>
-          <a href="#how" className="hover:text-ink">How it works</a>
-          <a href="#security" className="hover:text-ink">Security</a>
-          <a href="#base" className="hover:text-ink">Base</a>
-          <a href={DOCS} target="_blank" rel="noreferrer" className="hover:text-ink">Docs</a>
-        </nav>
-        <div className="flex items-center gap-2">
-          <Button size="sm" variant="ghost" className="hidden sm:inline-flex" loading={demo.busy} onClick={demo.launch}>Launch demo</Button>
-          <Link href="/agents/new" className={buttonStyles({ variant: "primary", size: "sm" })}>Create Your Agent</Link>
-        </div>
-      </div>
-    </header>
-  );
-}
-
 /* ----------------------------------------------------------------- hero product frame */
-
-function MiniSidebar() {
-  const items = [
-    { icon: LayoutGrid, label: "Dashboard", active: true },
-    { icon: Inbox, label: "Approvals", badge: "1" },
-    { icon: LineChart, label: "Markets" },
-    { icon: Settings, label: "Settings" },
-  ];
-  return (
-    <aside className="hidden w-[210px] shrink-0 flex-col border-r border-line/70 bg-surface-2/70 p-4 lg:flex">
-      <Logo />
-      <ul className="mt-7 space-y-1 text-[13px]">
-        {items.map((i) => (
-          <li key={i.label} className={cn("flex items-center gap-2.5 rounded-xl px-3 py-2", i.active ? "bg-white font-medium text-ink shadow-soft ring-1 ring-line" : "text-muted")}>
-            <i.icon className={cn("h-4 w-4", i.active ? "text-brand" : "text-subtle")} />
-            <span className="flex-1">{i.label}</span>
-            {i.badge && <span className="flex h-5 w-5 items-center justify-center rounded-full bg-navy text-[10.5px] font-semibold text-white">{i.badge}</span>}
-          </li>
-        ))}
-      </ul>
-      <div className="mt-6 px-3 text-[12px] font-semibold text-ink-2">Your agents</div>
-      <ul className="mt-2 space-y-1 text-[12.5px] text-muted">
-        <li className="flex items-center gap-2 px-3 py-1.5"><AgentAvatar avatar="cpu" size="sm" /> AI Infrastructure…</li>
-        <li className="flex items-center gap-2 px-3 py-1.5"><AgentAvatar avatar="shield" size="sm" /> Blue Chip Operator</li>
-      </ul>
-      <div className="mt-auto rounded-2xl bg-gradient-to-b from-brand-100/80 to-brand-50 p-3 ring-1 ring-brand-100">
-        <div className="flex items-center gap-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-brand shadow-soft"><Wallet className="h-4 w-4" /></span>
-          <div className="text-[12px]"><div className="font-semibold text-ink">0x7a3…91c2</div><div className="text-muted">Verified owner</div></div>
-        </div>
-        <div className={cn(buttonStyles({ variant: "primary", size: "sm" }), "mt-3 w-full")}>Create agent</div>
-      </div>
-    </aside>
-  );
-}
 
 function MiniActivity() {
   const rows = [
@@ -129,8 +73,8 @@ function Hero() {
   return (
     <section className="relative px-4 pb-10 pt-10 sm:px-6 sm:pt-14">
       <div className="mx-auto max-w-7xl">
-        <div className="ab-frame flex overflow-hidden rounded-[28px]">
-          <MiniSidebar />
+        <div className="ab-frame overflow-hidden rounded-[28px]">
+          <div className="flex">
           <div className="flex min-w-0 flex-1 flex-col items-center px-5 pb-8 pt-10 text-center sm:px-10 sm:pt-14">
             <Badge tone="blue" className="mb-4">Built on Base · Agentic Stock Finance</Badge>
             <Spark size={120} className="animate-fade-up" />
@@ -172,6 +116,7 @@ function Hero() {
             <p className="mt-3 text-[11.5px] text-subtle">Product preview with example content — not live data.</p>
           </div>
           <MiniActivity />
+          </div>
         </div>
       </div>
     </section>
@@ -449,7 +394,7 @@ function Footer() {
 export function Landing() {
   return (
     <div className="ab-backdrop min-h-screen">
-      <Nav />
+      <TopNav variant="marketing" />
       <Hero />
       <Explainer />
       <HowItWorks />
