@@ -1,0 +1,155 @@
+@import "tailwindcss";
+
+/* AfterBell design tokens — light, airy surfaces with Base blue accents. */
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-mono-face), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-canvas: #f3f6fc;
+  --color-surface: #ffffff;
+  --color-surface-2: #f7f9fd;
+  --color-line: #e7ecf4;
+  --color-line-strong: #d7deea;
+  --color-ink: #0a0b0d;
+  --color-ink-2: #2b3140;
+  --color-muted: #5b6578;
+  --color-subtle: #8a94a6;
+
+  --color-brand: #0052ff;
+  --color-brand-600: #0046db;
+  --color-brand-700: #0039b3;
+  --color-brand-50: #eef4ff;
+  --color-brand-100: #dde8ff;
+  --color-brand-200: #bcd2ff;
+  --color-sky: #7fb1ff;
+
+  --color-navy: #0b1220;
+  --color-navy-2: #18223a;
+
+  --color-up: #0a9d58;
+  --color-up-50: #e8f7ef;
+  --color-down: #e5484d;
+  --color-down-50: #fdeeee;
+  --color-warn: #c97a00;
+  --color-warn-50: #fff6e5;
+  --color-violet: #6e56cf;
+  --color-violet-50: #f2efff;
+
+  --radius-xl: 14px;
+  --radius-2xl: 18px;
+  --radius-3xl: 24px;
+
+  --shadow-soft: 0 1px 2px rgba(16, 24, 40, 0.04), 0 1px 1px rgba(16, 24, 40, 0.02);
+  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04), 0 8px 24px -12px rgba(16, 40, 90, 0.12);
+  --shadow-float: 0 24px 60px -28px rgba(0, 45, 140, 0.35), 0 2px 6px rgba(16, 24, 40, 0.05);
+  --shadow-pill: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 6px 16px -6px rgba(11, 18, 32, 0.55);
+
+  --animate-fade-up: fade-up 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-shimmer: shimmer 1.4s linear infinite;
+  --animate-spin-slow: spin 18s linear infinite;
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes shimmer {
+  from { background-position: -200% 0; }
+  to { background-position: 200% 0; }
+}
+
+:root {
+  color-scheme: light;
+}
+
+html,
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+}
+
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "cv11", "ss01";
+}
+
+/* Soft Base-blue atmosphere behind the app frame (echoes the frosted reference design). */
+.ab-backdrop {
+  background:
+    radial-gradient(900px 520px at 100% 100%, rgba(0, 82, 255, 0.16), transparent 60%),
+    radial-gradient(700px 480px at 0% 0%, rgba(127, 177, 255, 0.16), transparent 60%),
+    linear-gradient(180deg, #f6f8fd 0%, #eaf0fb 100%);
+}
+
+.ab-frame {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: var(--shadow-float);
+}
+
+.ab-glass {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.78));
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.ab-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.ab-skeleton {
+  background: linear-gradient(90deg, #eef2f8 25%, #f7f9fd 37%, #eef2f8 63%);
+  background-size: 400% 100%;
+  animation: var(--animate-shimmer);
+}
+
+.ab-sim-stripes {
+  background-image: repeating-linear-gradient(135deg, rgba(201, 122, 0, 0.08) 0 6px, transparent 6px 12px);
+}
+
+input[type="range"].ab-range {
+  appearance: none;
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--color-brand) var(--fill, 50%), var(--color-line) var(--fill, 50%));
+}
+input[type="range"].ab-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid var(--color-line-strong);
+  box-shadow: 0 2px 6px rgba(0, 40, 120, 0.2);
+  cursor: pointer;
+}
+input[type="range"].ab-range::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid var(--color-line-strong);
+  box-shadow: 0 2px 6px rgba(0, 40, 120, 0.2);
+  cursor: pointer;
+}
+
+::selection {
+  background: var(--color-brand-100);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
