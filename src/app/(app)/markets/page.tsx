@@ -47,9 +47,9 @@ export default function MarketsPage() {
         subtitle="Tokenized-stock reference prices, DEX prices and data freshness. A reference price and a DEX price are different things — and a stale reference is never an executable price."
         actions={
           <>
-            <div className="flex rounded-full border border-line bg-surface-2 p-1">
+            <div className="glass flex rounded-full border p-1 shadow-soft">
               {(["live", "simulated"] as const).map((v) => (
-                <button key={v} onClick={() => setView(v)} className={cn("rounded-full px-3.5 py-1.5 text-[13px] font-medium capitalize", view === v ? "bg-white text-ink shadow-soft" : "text-muted")}>
+                <button key={v} onClick={() => setView(v)} className={cn("rounded-full px-3.5 py-1.5 text-[13px] font-medium capitalize", view === v ? "glass-lens text-ink" : "text-muted")}>
                   {v === "live" ? "Live data" : "Simulated scenario"}
                 </button>
               ))}
@@ -154,7 +154,7 @@ export default function MarketsPage() {
             <ul className="mt-3 space-y-2 px-5 pb-5">
               {data && data.findings.length === 0 && <EmptyState title="No findings" body="Nothing unusual in the available data." className="py-6" />}
               {data?.findings.map((f, i) => (
-                <li key={i} className="rounded-xl border border-line bg-white p-3.5">
+                <li key={i} className="rounded-xl border border-line glass p-3.5">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-sm font-semibold text-ink">{f.symbol}</span>
                     <Badge tone={SEV_TONE[f.severity]}>{f.severity}</Badge>

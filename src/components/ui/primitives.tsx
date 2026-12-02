@@ -10,12 +10,12 @@ export const buttonStyles = cva(
   {
     variants: {
       variant: {
-        primary: "bg-navy text-white shadow-pill hover:bg-navy-2",
-        accent: "bg-brand text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_8px_20px_-8px_rgba(0,82,255,0.7)] hover:bg-brand-600",
-        secondary: "bg-white text-ink-2 border border-line shadow-soft hover:border-line-strong hover:bg-surface-2",
-        soft: "bg-brand-50 text-brand-700 hover:bg-brand-100",
-        ghost: "text-muted hover:bg-surface-2 hover:text-ink",
-        danger: "bg-white text-down border border-down/30 hover:bg-down-50",
+        primary: "glass-dark text-white shadow-pill hover:bg-navy/90",
+        accent: "glass-blue text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.45),inset_0_-1px_0_rgba(0,20,80,0.25),0_10px_24px_-8px_rgba(0,82,255,0.65)] hover:bg-brand-600/90",
+        secondary: "glass-subtle text-ink-2 border shadow-soft hover:bg-white/70",
+        soft: "bg-brand-50/70 text-brand-700 backdrop-blur-md shadow-soft hover:bg-brand-100/80",
+        ghost: "text-muted hover:bg-white/50 hover:text-ink",
+        danger: "glass-subtle text-down border border-down/30 shadow-soft hover:bg-down-50/80",
       },
       size: {
         sm: "h-8 px-3 text-[13px]",
@@ -41,7 +41,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(({ className, v
 Button.displayName = "Button";
 
 export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("rounded-2xl border border-line bg-surface shadow-card", className)} {...props} />;
+  return <div className={cn("glass rounded-2xl border shadow-card", className)} {...props} />;
 }
 
 export function CardHeader({ title, subtitle, action, icon, className }: { title: ReactNode; subtitle?: ReactNode; action?: ReactNode; icon?: ReactNode; className?: string }) {
@@ -60,18 +60,18 @@ export function CardHeader({ title, subtitle, action, icon, className }: { title
 }
 
 const badgeTones = {
-  neutral: "bg-surface-2 text-muted border-line",
-  blue: "bg-brand-50 text-brand-700 border-brand-100",
-  green: "bg-up-50 text-up border-up/15",
-  red: "bg-down-50 text-down border-down/15",
-  amber: "bg-warn-50 text-warn border-warn/20",
-  violet: "bg-violet-50 text-violet border-violet/15",
+  neutral: "bg-white/50 text-muted border-white/70",
+  blue: "bg-brand-50/75 text-brand-700 border-brand-100/80",
+  green: "bg-up-50/75 text-up border-up/15",
+  red: "bg-down-50/75 text-down border-down/15",
+  amber: "bg-warn-50/80 text-warn border-warn/20",
+  violet: "bg-violet-50/75 text-violet border-violet/15",
   dark: "bg-navy text-white border-navy",
 };
 
 export function Badge({ tone = "neutral", className, children, icon }: { tone?: keyof typeof badgeTones; className?: string; children: ReactNode; icon?: ReactNode }) {
   return (
-    <span className={cn("inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium leading-4 whitespace-nowrap", badgeTones[tone], className)}>
+    <span className={cn("inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium leading-4 whitespace-nowrap backdrop-blur-sm", badgeTones[tone], className)}>
       {icon}
       {children}
     </span>
@@ -82,7 +82,7 @@ export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputE
   <input
     ref={ref}
     className={cn(
-      "h-11 w-full rounded-xl border border-line bg-white px-3.5 text-sm text-ink placeholder:text-subtle shadow-soft transition focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand-100",
+      "glass-subtle h-11 w-full rounded-xl border px-3.5 text-sm text-ink placeholder:text-subtle shadow-soft transition focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand-100",
       className,
     )}
     {...props}
@@ -94,7 +94,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<H
   <textarea
     ref={ref}
     className={cn(
-      "min-h-[96px] w-full rounded-xl border border-line bg-white px-3.5 py-3 text-sm text-ink placeholder:text-subtle shadow-soft transition focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand-100",
+      "glass-subtle min-h-[96px] w-full rounded-xl border px-3.5 py-3 text-sm text-ink placeholder:text-subtle shadow-soft transition focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand-100",
       className,
     )}
     {...props}
@@ -121,7 +121,7 @@ export function Switch({ checked, onChange, disabled, label }: { checked: boolea
       aria-label={label}
       disabled={disabled}
       onClick={() => onChange?.(!checked)}
-      className={cn("relative h-6 w-11 shrink-0 rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-60", checked ? "bg-brand" : "bg-line-strong")}
+      className={cn("relative h-6 w-11 shrink-0 rounded-full shadow-[inset_0_1px_2px_rgba(0,30,90,0.2)] transition-colors disabled:cursor-not-allowed disabled:opacity-60", checked ? "bg-brand" : "bg-ink/15")}
     >
       <span className={cn("absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform", checked && "translate-x-5")} />
     </button>
@@ -149,7 +149,7 @@ export function EmptyState({ icon, title, body, action, className }: { icon?: Re
 
 export function Stat({ label, value, sub, badge, className }: { label: ReactNode; value: ReactNode; sub?: ReactNode; badge?: ReactNode; className?: string }) {
   return (
-    <div className={cn("rounded-2xl border border-line bg-surface p-4 shadow-card", className)}>
+    <div className={cn("glass rounded-2xl border p-4 shadow-card", className)}>
       <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
         <span className="text-[12px] font-medium text-muted">{label}</span>
         {badge}

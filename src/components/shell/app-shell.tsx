@@ -20,8 +20,8 @@ function DemoBanner() {
   const [resetting, setResetting] = useState(false);
   if (mode !== "demo") return null;
   return (
-    <div className="ab-sim-stripes border-b border-warn/20 bg-warn-50/80 text-[12.5px] text-warn">
-      <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6">
+    <div className="px-3 pt-2 sm:px-5">
+      <div className="ab-sim-stripes mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-2 rounded-2xl border border-warn/25 bg-warn-50/70 px-4 py-1.5 text-[12.5px] text-warn shadow-soft backdrop-blur-xl">
       <span className="flex items-center gap-2 font-medium">
         <FlaskConical className="h-3.5 w-3.5" /> Demo workspace — balances, prices and executions are simulated. No real funds or transactions.
       </span>
@@ -29,7 +29,7 @@ function DemoBanner() {
         <Button
           size="sm"
           variant="ghost"
-          className="h-7 text-warn hover:bg-white/60 hover:text-warn"
+          className="h-7 text-warn hover:bg-white/50 hover:text-warn"
           loading={resetting}
           onClick={async () => {
             setResetting(true);

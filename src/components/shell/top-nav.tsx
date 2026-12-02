@@ -59,14 +59,14 @@ function AgentsMenu({ agents, active }: { agents: Agent[]; active: boolean }) {
         aria-haspopup="menu"
         className={cn(
           "flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[13.5px] font-medium transition",
-          active || open ? "bg-white text-ink shadow-soft ring-1 ring-line" : "text-muted hover:text-ink",
+          active || open ? "glass-lens text-ink" : "text-muted hover:text-ink",
         )}
       >
         Agents
         <ChevronDown className={cn("h-3.5 w-3.5 text-subtle transition-transform", open && "rotate-180")} />
       </button>
       {open && (
-        <div role="menu" className="absolute left-1/2 top-[calc(100%+10px)] z-50 w-[300px] -translate-x-1/2 rounded-2xl border border-line bg-white p-2 shadow-float animate-fade-up">
+        <div role="menu" className="glass-strong absolute left-1/2 top-[calc(100%+14px)] z-50 w-[300px] -translate-x-1/2 rounded-3xl border p-2 shadow-float animate-fade-up">
           <div className="px-3 pb-1.5 pt-2 text-[11.5px] font-semibold uppercase tracking-wide text-subtle">Your agents</div>
           {agents.length === 0 ? (
             <p className="px-3 py-2 text-[13px] text-muted">No agents yet.</p>
@@ -74,7 +74,7 @@ function AgentsMenu({ agents, active }: { agents: Agent[]; active: boolean }) {
             <ul className="max-h-[300px] overflow-y-auto">
               {agents.map((a) => (
                 <li key={a.id}>
-                  <Link href={`/agents/${a.id}`} role="menuitem" className={cn("flex items-center gap-2.5 rounded-xl px-3 py-2 transition hover:bg-surface-2", pathname.startsWith(`/agents/${a.id}`) && "bg-brand-50")}>
+                  <Link href={`/agents/${a.id}`} role="menuitem" className={cn("flex items-center gap-2.5 rounded-xl px-3 py-2 transition hover:bg-white/60", pathname.startsWith(`/agents/${a.id}`) && "bg-brand-50/80")}>
                     <AgentAvatar avatar={a.avatar} size="sm" />
                     <span className="min-w-0">
                       <span className="block truncate text-[13px] font-medium text-ink">{a.name}</span>
@@ -104,13 +104,15 @@ export function TopNav({ variant = "app" }: { variant?: "app" | "marketing" }) {
   useEffect(() => setMobileOpen(false), [pathname]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/70 bg-white/75 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-[1400px] items-center gap-4 px-4 sm:px-6">
+    <header className="sticky top-0 z-40 px-3 pt-3 sm:px-5">
+      <div className="relative mx-auto flex h-16 max-w-[1400px] items-center gap-4 pl-4 pr-3 sm:pl-5">
+        {/* Glass lives on a background layer (not an ancestor of the menus) so dropdowns can blur the page behind them. */}
+        <div aria-hidden className="glass-strong pointer-events-none absolute inset-0 -z-10 rounded-[26px] border shadow-float" />
         <Link href="/" className="shrink-0" aria-label="AfterBell home">
           <Logo />
         </Link>
 
-        <nav aria-label="Main" className="mx-auto hidden items-center gap-1 rounded-full border border-line/80 bg-surface-2/80 p-1 lg:flex">
+        <nav aria-label="Main" className="mx-auto hidden items-center gap-1 rounded-full bg-white/35 p-1 shadow-[inset_0_1px_3px_rgba(0,30,90,0.10),inset_0_0_0_1px_rgba(255,255,255,0.5)] lg:flex">
           {LINKS.map((l) =>
             "dropdown" in l ? (
               <AgentsMenu key={l.href} agents={agents} active={isActive(pathname, l.href)} />
@@ -120,7 +122,7 @@ export function TopNav({ variant = "app" }: { variant?: "app" | "marketing" }) {
                 href={l.href}
                 className={cn(
                   "flex items-center gap-2 rounded-full px-3.5 py-2 text-[13.5px] font-medium transition",
-                  isActive(pathname, l.href) ? "bg-white text-ink shadow-soft ring-1 ring-line" : "text-muted hover:text-ink",
+                  isActive(pathname, l.href) ? "glass-lens text-ink" : "text-muted hover:text-ink",
                 )}
               >
                 {l.label}
@@ -146,23 +148,23 @@ export function TopNav({ variant = "app" }: { variant?: "app" | "marketing" }) {
           <Link href="/agents/new" className={cn(buttonStyles({ variant: "primary", size: "sm" }), "hidden md:inline-flex")}>
             <Plus className="h-3.5 w-3.5" /> Create agent
           </Link>
-          <button onClick={() => setMobileOpen((v) => !v)} className="rounded-full p-2 text-ink hover:bg-surface-2 lg:hidden" aria-label={mobileOpen ? "Close menu" : "Open menu"} aria-expanded={mobileOpen}>
+          <button onClick={() => setMobileOpen((v) => !v)} className="rounded-full p-2 text-ink hover:bg-white/60 lg:hidden" aria-label={mobileOpen ? "Close menu" : "Open menu"} aria-expanded={mobileOpen}>
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
       </div>
 
       {mobileOpen && (
-        <div className="border-t border-line/70 bg-white/95 px-4 pb-5 pt-3 shadow-float backdrop-blur-xl lg:hidden animate-fade-up">
+        <div className="glass-strong mx-auto mt-2 max-w-[1400px] rounded-3xl border px-4 pb-5 pt-3 shadow-float lg:hidden animate-fade-up">
           <nav aria-label="Mobile" className="grid gap-1">
             {LINKS.map((l) => (
-              <Link key={l.href} href={l.href} className={cn("flex items-center gap-3 rounded-xl px-3 py-2.5 text-[14px] font-medium", isActive(pathname, l.href) ? "bg-brand-50 text-brand-700" : "text-ink-2 hover:bg-surface-2")}>
+              <Link key={l.href} href={l.href} className={cn("flex items-center gap-3 rounded-xl px-3 py-2.5 text-[14px] font-medium", isActive(pathname, l.href) ? "glass-lens text-brand-700" : "text-ink-2 hover:bg-white/60")}>
                 <l.icon className="h-4 w-4" />
                 <span className="flex-1">{l.label}</span>
                 {"badge" in l && pending > 0 && <span className="rounded-full bg-brand px-2 text-[11px] font-semibold text-white">{pending}</span>}
               </Link>
             ))}
-            <a href={DOCS} target="_blank" rel="noreferrer" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-[14px] font-medium text-ink-2 hover:bg-surface-2">
+            <a href={DOCS} target="_blank" rel="noreferrer" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-[14px] font-medium text-ink-2 hover:bg-white/60">
               <BookOpen className="h-4 w-4" /> Docs
             </a>
           </nav>
@@ -170,7 +172,7 @@ export function TopNav({ variant = "app" }: { variant?: "app" | "marketing" }) {
             <div className="mt-3 border-t border-line/70 pt-3">
               <div className="px-3 pb-1 text-[11.5px] font-semibold uppercase tracking-wide text-subtle">Your agents</div>
               {agents.map((a) => (
-                <Link key={a.id} href={`/agents/${a.id}`} className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-[13.5px] text-ink-2 hover:bg-surface-2">
+                <Link key={a.id} href={`/agents/${a.id}`} className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-[13.5px] text-ink-2 hover:bg-white/60">
                   <AgentAvatar avatar={a.avatar} size="sm" /> {a.name}
                 </Link>
               ))}

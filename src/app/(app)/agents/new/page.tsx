@@ -161,7 +161,7 @@ export default function NewAgentPage() {
                 onClick={() => i < step && setStep(i)}
                 className={cn(
                   "flex w-full items-center gap-3 whitespace-nowrap rounded-xl px-3 py-2.5 text-left text-[13px] transition",
-                  i === step ? "bg-white font-medium text-ink shadow-soft ring-1 ring-line" : i < step ? "text-ink-2 hover:bg-white/70" : "text-subtle",
+                  i === step ? "glass-lens font-medium text-ink" : i < step ? "text-ink-2 hover:bg-white/50" : "text-subtle",
                 )}
               >
                 <span className={cn("flex h-7 w-7 items-center justify-center rounded-full text-[12px]", i < step ? "bg-brand text-white" : i === step ? "bg-navy text-white" : "bg-surface-2 text-subtle ring-1 ring-line")}>
@@ -189,7 +189,7 @@ export default function NewAgentPage() {
                 <span className="mb-1.5 block text-[13px] font-medium text-ink-2">Avatar</span>
                 <div className="flex flex-wrap gap-2">
                   {AVATAR_KEYS.map((k) => (
-                    <button key={k} onClick={() => setAvatar(k)} aria-label={k} className={cn("flex h-11 w-11 items-center justify-center rounded-xl border transition", avatar === k ? "border-brand bg-brand-50 text-brand ring-4 ring-brand-100" : "border-line bg-white text-muted hover:text-ink")}>
+                    <button key={k} onClick={() => setAvatar(k)} aria-label={k} className={cn("flex h-11 w-11 items-center justify-center rounded-xl border transition", avatar === k ? "border-brand bg-brand-50 text-brand ring-4 ring-brand-100" : "border-line glass text-muted hover:text-ink")}>
                       <AvatarIcon avatar={k} className="h-5 w-5" />
                     </button>
                   ))}
@@ -209,7 +209,7 @@ export default function NewAgentPage() {
               <StepTitle icon={<Target className="h-4 w-4" />} title="Investment mandate" body="The mandate bounds what the agent may research and propose." />
               <div className="grid gap-2.5 sm:grid-cols-2">
                 {MANDATES.map((m) => (
-                  <button key={m.type} onClick={() => pickMandate(m.type)} className={cn("rounded-2xl border p-4 text-left transition", mandateType === m.type ? "border-brand bg-brand-50/60 ring-4 ring-brand-100" : "border-line bg-white hover:border-line-strong")}>
+                  <button key={m.type} onClick={() => pickMandate(m.type)} className={cn("rounded-2xl border p-4 text-left transition", mandateType === m.type ? "border-brand bg-brand-50/60 ring-4 ring-brand-100" : "border-line glass hover:border-line-strong")}>
                     <div className="text-sm font-semibold text-ink">{m.label}</div>
                     <div className="mt-1 text-[12.5px] text-muted">{m.description}</div>
                   </button>
@@ -224,7 +224,7 @@ export default function NewAgentPage() {
                   {STOCK_CATALOG.map((s) => {
                     const on = universe.includes(s.symbol);
                     return (
-                      <button key={s.symbol} onClick={() => toggleAsset(s.symbol)} className={cn("flex items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition", on ? "border-brand-200 bg-brand-50/60" : "border-line bg-white hover:border-line-strong")}>
+                      <button key={s.symbol} onClick={() => toggleAsset(s.symbol)} className={cn("flex items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition", on ? "border-brand-200 bg-brand-50/60" : "border-line glass hover:border-line-strong")}>
                         <span className={cn("flex h-5 w-5 items-center justify-center rounded-md border", on ? "border-brand bg-brand text-white" : "border-line-strong")}>{on && <Check className="h-3 w-3" />}</span>
                         <span className="min-w-0">
                           <span className="block text-[13px] font-semibold text-ink">{s.symbol}</span>
@@ -249,7 +249,7 @@ export default function NewAgentPage() {
               </Notice>
               <div className="grid gap-4 sm:grid-cols-3">
                 <Field label="Network">
-                  <select value={chainId} onChange={(e) => setChainId(Number(e.target.value))} className="h-11 w-full rounded-xl border border-line bg-white px-3 text-sm shadow-soft">
+                  <select value={chainId} onChange={(e) => setChainId(Number(e.target.value))} className="h-11 w-full rounded-xl border border-line glass px-3 text-sm shadow-soft">
                     {(chains.length ? chains : [DEFAULT_CHAIN_ID]).map((c) => <option key={c} value={c}>{chainName(c)}</option>)}
                   </select>
                 </Field>
@@ -330,7 +330,7 @@ export default function NewAgentPage() {
                 <Summary label="Auto-propose" value={risk.autoPropose ? "On" : "Off"} />
                 <Summary label="Human approval" value="Required (locked)" />
               </dl>
-              <div className="rounded-xl border border-line bg-white p-3 text-[12px]">
+              <div className="rounded-xl border border-line glass p-3 text-[12px]">
                 <span className="text-muted">Mandate hash · </span>
                 <span className="break-all font-mono text-ink-2">{CreateAgentSchema.safeParse(payload).success ? mandateHash({ name: payload.name, objective: payload.objective, mandate: payload.mandate, targetAllocations: payload.treasury.targetAllocations, risk }) : "—"}</span>
               </div>
@@ -388,7 +388,7 @@ function NumField({ label, value, onChange, min, max, prefix, suffix, hint }: { 
 
 function ToggleRow({ title, body, checked, onChange, disabled, locked }: { title: string; body: string; checked: boolean; onChange?: (v: boolean) => void; disabled?: boolean; locked?: boolean }) {
   return (
-    <div className="flex items-start justify-between gap-4 rounded-xl border border-line bg-white p-4">
+    <div className="flex items-start justify-between gap-4 rounded-xl border border-line glass p-4">
       <div>
         <div className="flex items-center gap-2 text-[13.5px] font-medium text-ink">{title}{locked && <Lock className="h-3.5 w-3.5 text-subtle" />}</div>
         <p className="mt-0.5 text-[12.5px] text-muted">{body}</p>

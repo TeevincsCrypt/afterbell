@@ -45,7 +45,7 @@ export function CommandBar({ agents }: { agents: { id: string; name: string }[] 
 
   return (
     <div className="w-full">
-      <div className="rounded-2xl border border-line bg-white/85 p-3 shadow-card backdrop-blur">
+      <div className="rounded-2xl border border-line glass p-3 shadow-card backdrop-blur">
         <div className="flex items-start gap-2 px-1.5 pt-1">
           <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
           <textarea

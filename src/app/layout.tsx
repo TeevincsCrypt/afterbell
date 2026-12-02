@@ -12,12 +12,19 @@ export const metadata: Metadata = {
   icons: { icon: "/icon.svg" },
 };
 
-export const viewport: Viewport = { themeColor: "#f3f6fc", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#e9f0fb", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${inter.variable} ${mono.variable}`}>
       <body className="min-h-screen">
+        {/* Liquid Glass light field: the moving color that every glass surface refracts. */}
+        <div className="ab-lightfield" aria-hidden>
+          <i />
+          <i />
+          <i />
+          <i />
+        </div>
         <Providers>{children}</Providers>
       </body>
     </html>

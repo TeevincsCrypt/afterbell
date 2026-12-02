@@ -67,9 +67,9 @@ function Approvals() {
       <PageHeader title="Approval Center" subtitle="Agents propose. You decide. Nothing executes without your explicit approval — and onchain, the ApprovalManager contract enforces it." />
       <div className="grid gap-5 lg:grid-cols-[340px_minmax(0,1fr)]">
         <Card className="h-fit p-2">
-          <div className="mb-2 flex gap-1 rounded-full bg-surface-2 p-1">
+          <div className="mb-2 flex gap-1 rounded-full bg-white/40 p-1 shadow-[inset_0_1px_2px_rgba(0,30,90,0.08)]">
             {(["pending", "history"] as const).map((t) => (
-              <button key={t} onClick={() => setTab(t)} className={cn("flex-1 rounded-full py-1.5 text-[13px] font-medium capitalize transition", tab === t ? "bg-white text-ink shadow-soft" : "text-muted")}>
+              <button key={t} onClick={() => setTab(t)} className={cn("flex-1 rounded-full py-1.5 text-[13px] font-medium capitalize transition", tab === t ? "glass-lens text-ink" : "text-muted")}>
                 {t === "pending" ? `Open (${all.filter((p) => ["pending", "approved", "awaiting_execution"].includes(p.status)).length})` : "History"}
               </button>
             ))}

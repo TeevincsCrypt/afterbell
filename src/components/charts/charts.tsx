@@ -16,7 +16,7 @@ export function colorMap(symbols: string[]): Record<string, string> {
   return Object.fromEntries(symbols.map((s, i) => [s, i < SERIES.length ? SERIES[i] : OTHER]));
 }
 
-const tooltipBox = "rounded-xl border border-line bg-white/95 px-3 py-2 text-xs shadow-card backdrop-blur";
+const tooltipBox = "rounded-xl border border-line glass px-3 py-2 text-xs shadow-card backdrop-blur";
 
 export function AllocationDonut({
   data,

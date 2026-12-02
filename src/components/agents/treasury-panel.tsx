@@ -62,7 +62,7 @@ export function DeployTreasuryCard({ agent }: { agent: Agent }) {
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-2">
             {chains.length > 1 && (
-              <select value={chainId} onChange={(e) => setChainId(Number(e.target.value))} className="h-9 rounded-full border border-line bg-white px-3 text-[13px]">
+              <select value={chainId} onChange={(e) => setChainId(Number(e.target.value))} className="h-9 rounded-full border border-line glass px-3 text-[13px]">
                 {chains.map((c) => <option key={c} value={c}>{chainName(c)}</option>)}
               </select>
             )}

@@ -42,7 +42,7 @@ export function ActivityFeed({ events, agentNames, compact }: { events: AuditEve
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Search activity…"
-          className="h-10 w-full rounded-full border border-line bg-white pl-9 pr-3 text-[13px] placeholder:text-subtle focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand-100"
+          className="h-10 w-full rounded-full border border-line glass pl-9 pr-3 text-[13px] placeholder:text-subtle focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand-100"
         />
       </label>
       <ul className={cn("min-h-0 flex-1 divide-y divide-line/70 overflow-y-auto", compact ? "max-h-[520px]" : "")}>

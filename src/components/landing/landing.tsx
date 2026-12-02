@@ -45,7 +45,7 @@ function MiniActivity() {
   ];
   return (
     <aside className="hidden w-[280px] shrink-0 p-3 xl:block">
-      <div className="flex h-full flex-col rounded-2xl border border-line bg-white p-4 shadow-card">
+      <div className="flex h-full flex-col rounded-2xl border border-line glass p-4 shadow-card">
         <div className="flex items-center justify-between">
           <span className="text-[15px] font-semibold text-ink">Agent activity</span>
           <Badge tone="amber">Example</Badge>
@@ -98,14 +98,14 @@ function Hero() {
                 { icon: Target, title: "Propose", body: "Strategies become allocations and rebalancing trades." },
                 { icon: Lock, title: "Enforce", body: "Contracts enforce limits. You approve every trade." },
               ].map((c) => (
-                <div key={c.title} className="rounded-2xl border border-line bg-white p-4 shadow-card">
+                <div key={c.title} className="rounded-2xl border border-line glass p-4 shadow-card">
                   <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-brand"><c.icon className="h-[18px] w-[18px]" /></span>
                   <div className="mt-4 text-sm font-semibold text-ink">{c.title}</div>
                   <div className="mt-1 text-[12.5px] leading-snug text-muted">{c.body}</div>
                 </div>
               ))}
             </div>
-            <div className="mt-4 w-full max-w-3xl rounded-2xl border border-line bg-white/85 p-3 text-left shadow-card">
+            <div className="mt-4 w-full max-w-3xl rounded-2xl border border-line glass p-3 text-left shadow-card">
               <div className="flex items-center gap-2 px-1.5 pt-1 text-[13px] text-subtle"><Sparkles className="h-4 w-4 text-brand" /> Check concentration in semiconductors and propose a rebalance…</div>
               <div className="mt-3 flex items-center gap-2">
                 <span className="inline-flex h-8 items-center gap-1.5 rounded-full border border-line bg-surface-2 px-3 text-[12.5px] text-ink-2"><Bot className="h-3.5 w-3.5 text-muted" /> AI Infrastructure Hunter</span>
@@ -150,7 +150,7 @@ function Explainer() {
           { icon: Target, title: "A mandate, hashed onchain", body: "Objective, eligible assets, target weights and risk limits are hashed and recorded in the AgentRegistry. Changes are auditable." },
           { icon: Inbox, title: "Proposals, never surprises", body: "Agents turn research into proposals with reasons, prices, timestamps and risk checks. Nothing moves without your approval." },
         ].map((f) => (
-          <div key={f.title} className="rounded-3xl border border-line bg-white p-6 shadow-card">
+          <div key={f.title} className="rounded-3xl border border-line glass p-6 shadow-card">
             <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-brand-50 text-brand"><f.icon className="h-5 w-5" /></span>
             <h3 className="mt-5 text-[16px] font-semibold text-ink">{f.title}</h3>
             <p className="mt-2 text-[14px] leading-relaxed text-muted">{f.body}</p>
@@ -170,18 +170,18 @@ function HowItWorks() {
     { icon: Lock, title: "Contract execution", body: "Only approved actions, through allowlisted routes, within onchain trade and daily limits." },
   ];
   return (
-    <section id="how" className="scroll-mt-24 bg-white/60 px-4 py-20 sm:px-6">
+    <section id="how" className="scroll-mt-24 px-4 py-20 sm:px-6">
       <SectionHead eyebrow="How it works" title="From research to execution — with you in the loop" />
       <ol className="mx-auto mt-12 grid max-w-6xl gap-3 md:grid-cols-5">
         {steps.map((s, i) => (
-          <li key={s.title} className="relative rounded-3xl border border-line bg-white p-5 shadow-card">
+          <li key={s.title} className="relative rounded-3xl border border-line glass p-5 shadow-card">
             <div className="flex items-center justify-between">
               <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand text-white"><s.icon className="h-4 w-4" /></span>
               <span className="text-[12px] font-semibold text-subtle">0{i + 1}</span>
             </div>
             <h3 className="mt-4 text-[14.5px] font-semibold text-ink">{s.title}</h3>
             <p className="mt-1.5 text-[13px] leading-relaxed text-muted">{s.body}</p>
-            {i < steps.length - 1 && <ArrowRight className="absolute -right-3 top-1/2 z-10 hidden h-5 w-5 -translate-y-1/2 rounded-full bg-white p-0.5 text-brand ring-1 ring-line md:block" />}
+            {i < steps.length - 1 && <ArrowRight className="absolute -right-3 top-1/2 z-10 hidden h-5 w-5 -translate-y-1/2 rounded-full glass p-0.5 text-brand ring-1 ring-line md:block" />}
           </li>
         ))}
       </ol>
@@ -203,7 +203,7 @@ function Features() {
       <SectionHead eyebrow="Treasury agents" title="Meaningful financial work, safely bounded" />
       <div className="mx-auto mt-12 grid max-w-6xl gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((f) => (
-          <div key={f.title} className="rounded-3xl border border-line bg-white p-6 shadow-card">
+          <div key={f.title} className="rounded-3xl border border-line glass p-6 shadow-card">
             <f.icon className="h-5 w-5 text-brand" />
             <h3 className="mt-4 text-[15px] font-semibold text-ink">{f.title}</h3>
             <p className="mt-1.5 text-[13.5px] leading-relaxed text-muted">{f.body}</p>
@@ -226,10 +226,10 @@ function Security() {
     ["Price-data freshness requirement", "Risk engine"],
   ];
   return (
-    <section id="security" className="scroll-mt-24 bg-white/60 px-4 py-20 sm:px-6">
+    <section id="security" className="scroll-mt-24 px-4 py-20 sm:px-6">
       <SectionHead eyebrow="Security architecture" title="The AI never holds the keys" body="The AI has no onchain role at all. A designated proposer key can only propose. Smart contracts — not prompts — decide what is allowed." />
       <div className="mx-auto mt-12 grid max-w-6xl items-center gap-6 lg:grid-cols-2">
-        <div className="rounded-3xl border border-line bg-white p-6 shadow-card">
+        <div className="rounded-3xl border border-line glass p-6 shadow-card">
           <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 text-center text-[12.5px]">
             <div className="rounded-2xl bg-brand-50 p-4"><Bot className="mx-auto h-5 w-5 text-brand" /><div className="mt-2 font-semibold text-ink">AI agents</div><div className="text-muted">research · propose</div></div>
             <ArrowRight className="h-4 w-4 text-subtle" />
@@ -243,7 +243,7 @@ function Security() {
             <div className="rounded-2xl border border-brand-100 p-4"><Landmark className="mx-auto h-5 w-5 text-brand" /><div className="mt-2 font-semibold text-ink">AgentTreasury</div><div className="text-muted">limits · allowlist · pause</div></div>
           </div>
         </div>
-        <div className="overflow-hidden rounded-3xl border border-line bg-white shadow-card">
+        <div className="overflow-hidden rounded-3xl border border-line glass shadow-card">
           <table className="w-full text-[13.5px]">
             <thead className="bg-surface-2"><tr className="text-left text-[11.5px] uppercase tracking-wide text-subtle"><th className="px-5 py-3">Guarantee</th><th className="px-5 py-3">Enforced by</th></tr></thead>
             <tbody className="divide-y divide-line/70">
@@ -269,7 +269,7 @@ function BaseIntegration() {
           { icon: LineChart, title: "Reference & DEX data", body: "Pyth equity reference feeds and Base DEX pools, each with source, timestamp and freshness." },
           { icon: CircleDollarSign, title: "USDC treasuries", body: "Treasuries are denominated in USDC on Base; every trade routes through the denomination asset." },
         ].map((c) => (
-          <div key={c.title} className="rounded-3xl border border-line bg-white p-6 shadow-card">
+          <div key={c.title} className="rounded-3xl border border-line glass p-6 shadow-card">
             <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-brand text-white"><c.icon className="h-5 w-5" /></span>
             <h3 className="mt-5 text-[15px] font-semibold text-ink">{c.title}</h3>
             <p className="mt-1.5 text-[13.5px] leading-relaxed text-muted">{c.body}</p>
@@ -288,9 +288,9 @@ function ExampleInterface() {
     { s: "AAPL", cur: 15, tgt: 20, c: "#f2a600" },
   ];
   return (
-    <section className="bg-white/60 px-4 py-20 sm:px-6">
+    <section className="px-4 py-20 sm:px-6">
       <SectionHead eyebrow="Example agent" title="See drift. Inspect the proposal. Decide." body="An example interface with simulated data — the same flow judges can run end-to-end in the demo workspace." />
-      <div className="mx-auto mt-12 max-w-5xl rounded-3xl border border-line bg-white p-6 shadow-float">
+      <div className="mx-auto mt-12 max-w-5xl rounded-3xl border border-line glass p-6 shadow-float">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3"><AgentAvatar avatar="cpu" /><div><div className="font-semibold text-ink">AI Infrastructure Hunter</div><div className="text-[12.5px] text-muted">AI & semiconductors mandate</div></div></div>
           <div className="flex gap-2"><Badge tone="amber">Simulated example</Badge><Badge tone="red">Drift 10pp</Badge></div>
@@ -338,7 +338,7 @@ function Credit() {
         </div>
         <ul className="grid grid-cols-2 gap-2 text-[13px]">
           {["Oracle-grade collateral valuation", "Collateral eligibility rules", "Loan-to-value limits", "Liquidation thresholds", "Repayment logic", "Lending liquidity", "Liquidation handling", "Independent audit"].map((x) => (
-            <li key={x} className="rounded-xl border border-line bg-white px-3 py-2.5 text-ink-2">{x}</li>
+            <li key={x} className="rounded-xl border border-line glass px-3 py-2.5 text-ink-2">{x}</li>
           ))}
         </ul>
       </div>
@@ -350,7 +350,7 @@ function CTA() {
   const demo = useLaunchDemo();
   return (
     <section className="px-4 pb-16 sm:px-6">
-      <div className="mx-auto flex max-w-6xl flex-col items-center rounded-[28px] bg-navy px-6 py-14 text-center text-white shadow-float">
+      <div className="mx-auto flex max-w-6xl flex-col items-center rounded-[28px] glass-dark px-6 py-14 text-center text-white shadow-pill">
         <Spark size={84} />
         <h2 className="mt-2 text-[28px] font-semibold tracking-tight sm:text-[36px]">The stock market closes. Intelligence doesn&apos;t.</h2>
         <p className="mt-3 max-w-lg text-[15px] text-white/70">Create an agent with its own treasury, mandate and enforceable permissions — or explore the full flow in the demo.</p>
@@ -365,7 +365,7 @@ function CTA() {
 
 function Footer() {
   return (
-    <footer className="border-t border-line/70 bg-white/70 px-4 py-10 sm:px-6">
+    <footer className="border-t border-line/70 glass px-4 py-10 sm:px-6">
       <div className="mx-auto flex max-w-6xl flex-col gap-6 md:flex-row md:items-start md:justify-between">
         <div className="max-w-sm">
           <Logo />

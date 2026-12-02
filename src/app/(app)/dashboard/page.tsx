@@ -180,7 +180,7 @@ export default function DashboardPage() {
 
 function QuickCard({ href, icon, title, body, highlight }: { href: string; icon: React.ReactNode; title: string; body: string; highlight?: boolean }) {
   return (
-    <Link href={href} className={cn("group rounded-2xl border bg-white p-4 text-left shadow-card transition hover:-translate-y-0.5 hover:shadow-float", highlight ? "border-brand-200" : "border-line")}>
+    <Link href={href} className={cn("group rounded-2xl border glass p-4 text-left shadow-card transition hover:-translate-y-0.5 hover:shadow-float", highlight ? "border-brand-200" : "border-line")}>
       <div className={cn("flex h-9 w-9 items-center justify-center rounded-xl", highlight ? "bg-brand text-white" : "bg-brand-50 text-brand")}>{icon}</div>
       <div className="mt-4 text-sm font-semibold text-ink">{title}</div>
       <div className="mt-1 text-[12.5px] leading-snug text-muted">{body}</div>

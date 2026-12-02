@@ -80,12 +80,12 @@ export default function AgentLayout({ children }: { children: React.ReactNode })
         </Button>
       </div>
       <ErrorNote error={err} className="mb-4" />
-      <div className="mb-6 flex gap-1 overflow-x-auto rounded-full border border-line bg-surface-2/80 p-1 sm:inline-flex">
+      <div className="mb-6 flex gap-1 overflow-x-auto glass rounded-full border p-1 shadow-soft sm:inline-flex">
         {TABS.map((t) => {
           const href = `/agents/${id}${t.href}`;
           const active = t.href === "" ? pathname === href : pathname.startsWith(href);
           return (
-            <Link key={t.label} href={href} className={cn("rounded-full px-4 py-1.5 text-[13px] font-medium transition", active ? "bg-white text-ink shadow-soft ring-1 ring-line" : "text-muted hover:text-ink")}>
+            <Link key={t.label} href={href} className={cn("rounded-full px-4 py-1.5 text-[13px] font-medium transition", active ? "glass-lens text-ink" : "text-muted hover:text-ink")}>
               {t.label}
             </Link>
           );

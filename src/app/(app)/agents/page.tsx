@@ -41,7 +41,7 @@ export default function AgentsPage() {
       ) : (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {data.agents.map((a) => (
-            <Link key={a.id} href={`/agents/${a.id}`} className="group rounded-2xl border border-line bg-white p-5 shadow-card transition hover:-translate-y-0.5 hover:shadow-float">
+            <Link key={a.id} href={`/agents/${a.id}`} className="group rounded-2xl border border-line glass p-5 shadow-card transition hover:-translate-y-0.5 hover:shadow-float">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex min-w-0 items-center gap-3">
                   <AgentAvatar avatar={a.avatar} />
