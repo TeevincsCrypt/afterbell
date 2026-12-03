@@ -260,6 +260,9 @@ export default function NewAgentPage() {
                   <Input type="number" min={0} value={funding} onChange={(e) => setFunding(Math.max(0, Number(e.target.value)))} />
                 </Field>
               </div>
+              {mode === "live" && chainId === 8453 && getDeployment(chainId) && (
+                <Notice tone="red" title="Base mainnet — real funds">Treasuries on Base hold real USDC and tokenized stocks. The contracts are experimental and unaudited; start with small amounts and conservative limits.</Notice>
+              )}
               {mode === "live" && !getDeployment(chainId) && <Notice tone="amber">Contracts are not configured for {chainName(chainId)} in this deployment. The agent will be saved offchain until they are.</Notice>}
               <div>
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">

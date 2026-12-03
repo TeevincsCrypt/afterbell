@@ -16,6 +16,8 @@ export const serverEnv = {
   tokenizedStocksJson: process.env.TOKENIZED_STOCKS_JSON ?? "",
   dexScreenerEnabled: process.env.DEXSCREENER_ENABLED !== "false",
   finnhubApiKey: process.env.FINNHUB_API_KEY ?? "",
+  /** Max slippage vs fresh reference price for real-funds swaps (basis points). Default 1%. */
+  mainnetMaxSlippageBps: Math.min(500, Math.max(10, Number(process.env.MAINNET_MAX_SLIPPAGE_BPS ?? 100) || 100)),
   rpc: {
     [base.id]: process.env.BASE_RPC_URL ?? "https://mainnet.base.org",
     [baseSepolia.id]: process.env.BASE_SEPOLIA_RPC_URL ?? "https://sepolia.base.org",

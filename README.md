@@ -61,6 +61,7 @@ AI research → Strategy proposal → Risk validation → Owner approval → Sma
 | `AgentTreasury` | Per-agent treasury. Handles deposits (balance-delta accounting, so fee-on-transfer tokens are measured correctly) and owner-only withdrawals to the owner (**still available while paused**). Also: asset allowlist (must be registry-verified), **max trade amount** and **max daily volume** enforced onchain, emergency pause (owner or guardian; only the owner can unpause), and `ReentrancyGuard`. It makes no arbitrary calls: only `swap` on allowlisted adapters, with balance checks before and after and slippage enforcement. Every action must route through the denomination asset (USDC). |
 | `ApprovalManager` | The only execution path. `propose` (owner or a designated proposer key that can *only* propose), `proposeAndApprove`, `approve`, `reject` (including revoking an approval), and `execute` (owner only). Expiry capped at 7 days, per-agent nonce replay protection, a one-way status machine, and execution must match the approved `keccak256(abi.encode(actions))`. Emits full action data. |
 | `StrategyRegistry` | Append-only, owner-approved strategy versions (`configHash`, URI) with activation and rollback. |
+| `adapters/UniswapV3Adapter` | Mainnet execution route: single-hop exact-input swaps via Uniswap V3 SwapRouter02 (router passed at deploy). Only owner-enabled pairs/fee tiers; pulls exactly the input, sends output straight to the treasury, and resets allowance to 0. |
 | `testnet/TestnetAssets` | **Base Sepolia / local only** (the deploy script enforces this): mintable test tokens named "(not a real stock)", a daily tUSD faucet, and a `TestnetSwapAdapter` simulation venue that uses operator-set prices. |
 
 There is **no AI operator role** anywhere. The AI cannot approve, execute, withdraw or change limits.
@@ -129,7 +130,7 @@ Paste the printed `NEXT_PUBLIC_AFTERBELL_DEPLOYMENT_84532='…'` into `.env.loca
 npm run contracts:build && npm run contracts:abis
 ```
 
-> On mainnet no swap adapter is registered, because no tokenized-stock execution venue has been verified for this project. Approvals there are **recorded with a wallet signature, and nothing is executed**, and the UI says exactly that. To enable execution, write and audit an `ISwapAdapter` for a verified venue, then register it with `AgentRegistry.setAdapter`.
+> **Base mainnet:** follow **[MAINNET.md](MAINNET.md)**. The deploy script can register a `UniswapV3Adapter` (pass `UNISWAP_V3_ROUTER`), and mainnet swaps use minimum outputs anchored to fresh reference prices. If no adapter is registered, approvals are signed and recorded but nothing executes.
 
 ---
 
@@ -196,9 +197,10 @@ Then, in `.env.local`, set `NEXT_PUBLIC_ENABLE_LOCAL_CHAIN=true` and add the out
 
 | Suite | Command | Result |
 |---|---|---|
-| Foundry (contracts) | `npm run contracts:test` | **41 passed** (registry, treasury creation, unauthorized access, deposits incl. fee-on-transfer, allowlists, trade limit (buy and sell), daily limit + reset, approve, reject/revoke, expiry, replay (nonce + double execute), exact-action hash, paused agent, emergency pause, malicious adapter (slippage + reentrancy), fuzzed trade limit, strategy versions) |
-| Unit (engine, data integrity, sessions) | `npm test` | **15 passed**: the spec's 40/23/22/15 → 30/25/25/20 rebalance, trade/daily caps, no trades from stale or missing prices, allocation fitting, mandate checks, drawdown block, closed-market non-executability, gap classification, Pyth schedule parsing, mandate-hash determinism, tamper-proof session tokens |
+| Foundry (contracts) | `npm run contracts:test` | **47 passed** (registry, treasury creation, unauthorized access, deposits incl. fee-on-transfer, allowlists, trade limit (buy and sell), daily limit + reset, approve, reject/revoke, expiry, replay (nonce + double execute), exact-action hash, paused agent, emergency pause, malicious adapter (slippage + reentrancy), fuzzed trade limit, strategy versions, Uniswap V3 adapter: buy/sell via treasury, min-out, pair allowlist, limits, admin-only config, no leftover funds/allowance) |
+| Unit (engine, data integrity, sessions) | `npm test` | **18 passed**: the spec's 40/23/22/15 → 30/25/25/20 rebalance, trade/daily caps, no trades from stale or missing prices, allocation fitting, mandate checks, drawdown block, closed-market non-executability, gap classification, Pyth schedule parsing, mandate-hash determinism, tamper-proof session tokens |
 | Live E2E (Anvil) | `node scripts/e2e/live-flow.mjs` with Anvil, the deployed contracts, and the app running (`PYTH_HERMES_URL=http://127.0.0.1:4555` + `node scripts/e2e/mock-hermes.mjs` for deterministic test prices) | **Passed**: SIWE (forged signature rejected) → create agent → wrong-mandate deployment rejected → treasury confirmed from receipt → faucet, approve, deposit → rebalance proposal → unsigned and wrong-message approvals rejected → signed approval → `proposeAndApprove` (action hash cross-checked) → `execute` → $15k daily limit defers the rest → next day completes to exactly 30/25/25/20 onchain → signed rejection; rejected proposals can't be approved |
+| Mainnet-simulation E2E | `scripts/e2e/mainnet-sim.sh` then `node scripts/e2e/mainnet-flow.mjs` (anvil `--chain-id 8453` on :8546, mock Hermes, app with `.mainnet-sim.env`) | **Passed**: real deploy script in mainnet mode (CONFIRM_MAINNET, canonical USDC address, UniswapV3Adapter) → treasury on chain 8453 → 1,000 USDC deposit → route with minOut = reference − 1% → manipulated pool (−3%) **reverts with funds untouched** → fair pool executes to 30/25/25/20 → owner withdrawal |
 | Browser demo flow | Playwright against `next build && next start` | **Passed, 0 console errors**: landing → demo → treasury → research → drift proposal → approve → executed (simulated) → audit history → wizard creates an agent → drift proposal |
 | Type check / build | `npm run typecheck`, `npm run build` | Clean |
 
@@ -214,7 +216,7 @@ Then, in `.env.local`, set `NEXT_PUBLIC_ENABLE_LOCAL_CHAIN=true` and add the out
 
 ## 9. Known limitations
 
-- **No verified mainnet execution venue.** Live trades only execute through the Base Sepolia *simulation* adapter, using test tokens with no value. On mainnet, approvals are signed and recorded but not executed.
+- **Mainnet execution depends on your configuration:** verified tokenized-stock addresses, Uniswap V3 pools with liquidity, and a fresh reference-price source (see MAINNET.md). The `UniswapV3Adapter` is tested against a mock router only; run the mainnet-fork dry run before using real funds.
 - **Base Tokenized Stocks API schema unverified** (`base.org` was unreachable from the build environment); see the note in section 2.
 - **Pyth Hermes** returned HTTP 401 from the build environment. Live reference prices therefore show "unavailable" until a key or alternative endpoint is configured; nothing is filled in.
 - **Per-asset, sector and drawdown limits** are recorded onchain but enforced by the server-side risk engine, because valuing positions onchain requires an oracle integration. Trade and daily limits, allowlists, adapters, approvals and pause *are* enforced onchain.

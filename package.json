@@ -13,7 +13,8 @@
     "contracts:test": "cd contracts && forge test -vv",
     "contracts:abis": "node scripts/export-abis.mjs",
     "deployment:env": "node scripts/deployment-env.mjs",
-    "e2e:live": "node scripts/e2e/live-flow.mjs"
+    "e2e:live": "node scripts/e2e/live-flow.mjs",
+    "e2e:mainnet-sim": "./scripts/e2e/mainnet-sim.sh && node scripts/e2e/mainnet-flow.mjs"
   },
   "engines": {
     "node": ">=20"

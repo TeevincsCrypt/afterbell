@@ -1,9 +1,11 @@
 import "server-only";
-import { encodeAbiParameters, keccak256, parseUnits } from "viem";
+import { encodeAbiParameters, erc20Abi, keccak256, parseUnits } from "viem";
 import { denominationFor, getDeployment } from "../config/chains";
-import { resolveTokens } from "../market/service";
+import { getLiveQuotes, resolveTokens } from "../market/service";
+import { serverEnv } from "../server/env";
+import { oracleMinOut } from "./minout";
 import { publicClient } from "./server";
-import { testnetSwapAdapterAbi } from "./abis";
+import { testnetSwapAdapterAbi, uniswapV3AdapterAbi } from "./abis";
 import type { Agent, Proposal } from "../types";
 
 export interface OnchainAction {
@@ -47,12 +49,13 @@ export function hashActions(actions: OnchainAction[]): `0x${string}` {
   );
 }
 
-const SLIPPAGE_BPS = 100n; // 1%
+const SLIPPAGE_BPS = 100n; // 1% (testnet simulation adapter)
 
 /**
- * Build the exact onchain actions for a proposal, or explain why no route exists. The only swap route this
- * MVP ships is AfterBell's Base Sepolia simulation adapter (test tokens). No mainnet tokenized-stock route is
- * enabled until a venue is verified — the UI then records the owner's signed approval without executing.
+ * Build the exact onchain actions for a proposal, or explain why no route exists.
+ *  - Base Sepolia / local: AfterBell's simulation adapter with test tokens.
+ *  - Base mainnet: the registered UniswapV3Adapter. Minimum outputs are anchored to FRESH reference prices
+ *    (see minout.ts); if any reference price is not executable (stale, market closed, missing), no route is built.
  */
 export async function buildExecutionRoute(agent: Agent, proposal: Proposal): Promise<ExecutionRoute> {
   if (agent.mode === "demo") return { available: false, reason: "Demo workspace — execution is simulated, no transaction is sent." };
@@ -60,16 +63,39 @@ export async function buildExecutionRoute(agent: Agent, proposal: Proposal): Pro
   if (oc.status !== "confirmed" || !oc.chainId || !oc.agentId) return { available: false, reason: "This agent has no confirmed onchain treasury." };
   const dep = getDeployment(oc.chainId);
   if (!dep) return { available: false, reason: "AfterBell contracts are not configured for this network." };
-  if (!dep.testnetSwapAdapter) {
-    return { available: false, reason: "No verified tokenized-stock execution venue is integrated on this network yet. Approval is recorded; nothing is executed." };
-  }
-  const denom = denominationFor(oc.chainId);
-  const tokens = await resolveTokens(proposal.trades.map((t) => t.symbol), oc.chainId);
-  const missing = proposal.trades.filter((t) => !tokens[t.symbol]?.address).map((t) => t.symbol);
-  if (missing.length || !denom.address) return { available: false, reason: `No token contract on this network for ${missing.join(", ")}.` };
-  const client = publicClient(oc.chainId);
-  if (!client) return { available: false, reason: "No RPC configured for this network." };
+  if (dep.testnetSwapAdapter) return testnetRoute(agent, proposal, dep.testnetSwapAdapter);
+  if (dep.swapAdapter) return mainnetRoute(agent, proposal, dep.swapAdapter);
+  return { available: false, reason: "No execution venue is registered for this network. Approval is recorded; nothing is executed." };
+}
 
+async function common(agent: Agent, proposal: Proposal) {
+  const chainId = agent.treasury.onchain.chainId!;
+  const denom = denominationFor(chainId);
+  const tokens = await resolveTokens(proposal.trades.map((t) => t.symbol), chainId);
+  const missing = proposal.trades.filter((t) => !tokens[t.symbol]?.address).map((t) => t.symbol);
+  const client = publicClient(chainId);
+  return { chainId, denom, tokens, missing, client };
+}
+
+function done(agent: Agent, actions: OnchainAction[], routeName: string, reason: string, isTestnet: boolean): ExecutionRoute {
+  const oc = agent.treasury.onchain;
+  return {
+    available: true,
+    reason,
+    chainId: oc.chainId,
+    approvalManager: getDeployment(oc.chainId)!.approvalManager,
+    agentOnchainId: oc.agentId,
+    routeName,
+    actions,
+    actionsHash: hashActions(actions),
+    isTestnet,
+  };
+}
+
+async function testnetRoute(agent: Agent, proposal: Proposal, adapter: `0x${string}`): Promise<ExecutionRoute> {
+  const { denom, tokens, missing, client } = await common(agent, proposal);
+  if (missing.length || !denom.address) return { available: false, reason: `No token contract on this network for ${missing.join(", ")}.` };
+  if (!client) return { available: false, reason: "No RPC configured for this network." };
   const actions: OnchainAction[] = [];
   try {
     for (const t of proposal.trades) {
@@ -77,22 +103,54 @@ export async function buildExecutionRoute(agent: Agent, proposal: Proposal): Pro
       const tokenIn = t.side === "buy" ? denom.address : token;
       const tokenOut = t.side === "buy" ? token : denom.address;
       const amountIn = t.side === "buy" ? parseUnits(t.estValueUsd.toFixed(denom.decimals), denom.decimals) : parseUnits(t.quantity.toFixed(4), 18);
-      const quoted = await client.readContract({ address: dep.testnetSwapAdapter, abi: testnetSwapAdapterAbi, functionName: "quote", args: [tokenIn, tokenOut, amountIn] });
+      const quoted = await client.readContract({ address: adapter, abi: testnetSwapAdapterAbi, functionName: "quote", args: [tokenIn, tokenOut, amountIn] });
       const minOut = (quoted * (10_000n - SLIPPAGE_BPS)) / 10_000n;
-      actions.push({ adapter: dep.testnetSwapAdapter, tokenIn, tokenOut, amountIn: amountIn.toString(), minAmountOut: minOut.toString() });
+      actions.push({ adapter, tokenIn, tokenOut, amountIn: amountIn.toString(), minAmountOut: minOut.toString() });
     }
   } catch (e) {
     return { available: false, reason: `Testnet adapter could not quote (${(e as Error).message.split("\n")[0]}). Prices may not be set.` };
   }
-  return {
-    available: true,
-    reason: "Base Sepolia simulation adapter (test tokens, not real stocks).",
-    chainId: oc.chainId,
-    approvalManager: dep.approvalManager,
-    agentOnchainId: oc.agentId,
-    routeName: "AfterBell TestnetSwapAdapter",
+  return done(agent, actions, "AfterBell TestnetSwapAdapter", "Base Sepolia simulation adapter (test tokens, not real stocks).", true);
+}
+
+async function mainnetRoute(agent: Agent, proposal: Proposal, adapter: `0x${string}`): Promise<ExecutionRoute> {
+  const { denom, tokens, missing, client } = await common(agent, proposal);
+  if (missing.length || !denom.address) return { available: false, reason: `No verified token contract on Base for ${missing.join(", ")}.` };
+  if (!client) return { available: false, reason: "No RPC configured for Base." };
+  const { quotes } = await getLiveQuotes(proposal.trades.map((t) => t.symbol));
+  const bySym = new Map(quotes.map((q) => [q.symbol, q]));
+  const notExecutable = proposal.trades.filter((t) => !bySym.get(t.symbol)?.freshness.executable);
+  if (notExecutable.length) {
+    return {
+      available: false,
+      reason: `Real-funds execution needs a fresh, executable reference price. Not available now for ${notExecutable
+        .map((t) => `${t.symbol} (${bySym.get(t.symbol)?.freshness.status.replace("_", " ") ?? "no data"})`)
+        .join(", ")}. Try again while the market is open.`,
+    };
+  }
+  const slippageBps = serverEnv.mainnetMaxSlippageBps;
+  const actions: OnchainAction[] = [];
+  try {
+    for (const t of proposal.trades) {
+      const token = tokens[t.symbol].address!;
+      const fee = await client.readContract({ address: adapter, abi: uniswapV3AdapterAbi, functionName: "poolFee", args: [denom.address, token] });
+      if (!fee) return { available: false, reason: `${t.symbol}/USDC is not enabled on the Uniswap adapter (admin must call setPoolFee).` };
+      const decimals = await client.readContract({ address: token, abi: erc20Abi, functionName: "decimals" });
+      const tokenIn = t.side === "buy" ? denom.address : token;
+      const tokenOut = t.side === "buy" ? token : denom.address;
+      const amountIn = t.side === "buy" ? parseUnits(t.estValueUsd.toFixed(denom.decimals), denom.decimals) : parseUnits(t.quantity.toFixed(Math.min(4, decimals)), decimals);
+      const minOut = oracleMinOut({ side: t.side, amountIn, priceUsd: bySym.get(t.symbol)!.reference.price!, tokenDecimals: decimals, usdDecimals: denom.decimals, slippageBps });
+      if (minOut <= 0n) return { available: false, reason: `${t.symbol}: trade too small to execute.` };
+      actions.push({ adapter, tokenIn, tokenOut, amountIn: amountIn.toString(), minAmountOut: minOut.toString() });
+    }
+  } catch (e) {
+    return { available: false, reason: `Could not prepare mainnet route (${(e as Error).message.split("\n")[0]}).` };
+  }
+  return done(
+    agent,
     actions,
-    actionsHash: hashActions(actions),
-    isTestnet: true,
-  };
+    "Uniswap V3 on Base",
+    `REAL FUNDS on Base mainnet. Minimum outputs are set ${slippageBps / 100}% below fresh reference prices; worse fills revert.`,
+    false,
+  );
 }

@@ -7,7 +7,7 @@ import { useState } from "react";
 import { Pause, Play } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { api } from "@/lib/client/api";
-import { chainName } from "@/lib/config/chains";
+import { chainName, isMainnet } from "@/lib/config/chains";
 import { useAgent, useAgentId } from "@/components/agents/use-agent";
 import { AgentAvatar, OriginBadge } from "@/components/ui/bits";
 import { Badge, Button, EmptyState, ErrorNote, Skeleton, buttonStyles } from "@/components/ui/primitives";
@@ -51,7 +51,10 @@ export default function AgentLayout({ children }: { children: React.ReactNode })
               {agent.mode === "demo" ? (
                 <OriginBadge origin="simulated" />
               ) : oc.status === "confirmed" ? (
-                <Badge tone="blue">Onchain · {chainName(oc.chainId)}</Badge>
+                <>
+                  <Badge tone="blue">Onchain · {chainName(oc.chainId)}</Badge>
+                  {isMainnet(oc.chainId) && <Badge tone="red">Real funds</Badge>}
+                </>
               ) : (
                 <Badge tone="neutral">{oc.status === "pending" ? "Deployment pending" : oc.status === "failed" ? "Deployment failed" : "Not deployed onchain"}</Badge>
               )}

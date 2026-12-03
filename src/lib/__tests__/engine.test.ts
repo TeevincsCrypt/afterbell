@@ -156,3 +156,20 @@ describe("mandate hashing", () => {
     expect(a).not.toBe(mandateHash({ name: "x", objective: "y", mandate: m, targetAllocations: { NVDA: 100 }, risk: { ...risk, maxTradeUsd: 1 } }));
   });
 });
+
+import { oracleMinOut } from "../onchain/minout";
+
+describe("oracle-anchored minimum output (mainnet swaps)", () => {
+  it("buys: $1,000 at $180 with 1% slippage -> >= 5.5 tokens (18 decimals)", () => {
+    const out = oracleMinOut({ side: "buy", amountIn: 1_000_000_000n, priceUsd: 180, tokenDecimals: 18, usdDecimals: 6, slippageBps: 100 });
+    expect(Number(out) / 1e18).toBeCloseTo((1000 / 180) * 0.99, 9);
+  });
+  it("sells: 2.5 tokens at $500 with 0.5% slippage -> >= $1,243.75", () => {
+    const out = oracleMinOut({ side: "sell", amountIn: 2_500_000_000_000_000_000n, priceUsd: 500, tokenDecimals: 18, usdDecimals: 6, slippageBps: 50 });
+    expect(out).toBe(1_243_750_000n);
+  });
+  it("handles non-18-decimal stock tokens and rejects bad inputs", () => {
+    expect(oracleMinOut({ side: "buy", amountIn: 230_000_000n, priceUsd: 230, tokenDecimals: 8, usdDecimals: 6, slippageBps: 0 })).toBe(100_000_000n);
+    expect(() => oracleMinOut({ side: "buy", amountIn: 1n, priceUsd: 0, tokenDecimals: 18, usdDecimals: 6, slippageBps: 100 })).toThrow();
+  });
+});

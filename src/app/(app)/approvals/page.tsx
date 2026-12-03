@@ -10,7 +10,8 @@ import { api, useApi } from "@/lib/client/api";
 import { useSession } from "@/lib/client/session";
 import { friendlyError, useProposalExecution } from "@/lib/client/onchain";
 import { cn } from "@/lib/cn";
-import { chainName, getDeployment } from "@/lib/config/chains";
+import { chainName, getDeployment, isMainnet } from "@/lib/config/chains";
+import { RealFundsConfirm } from "@/components/agents/real-funds";
 import { dateTime, num, timeAgo, timeUntil, titleCase, usd } from "@/lib/format";
 import { PageHeader } from "@/components/shell/app-shell";
 import { TxStatus } from "@/components/agents/treasury-panel";
@@ -117,6 +118,7 @@ function ProposalDetail({ id }: { id: string }) {
   const [busy, setBusy] = useState<null | "approve" | "reject">(null);
   const [err, setErr] = useState<string | null>(null);
   const [showReport, setShowReport] = useState(false);
+  const [ack, setAck] = useState(false);
   const exec = useProposalExecution(data?.proposal, () => qc.invalidateQueries());
 
   if (isLoading) return <Skeleton className="h-[600px] rounded-2xl" />;
@@ -126,6 +128,7 @@ function ProposalDetail({ id }: { id: string }) {
   const total = p.trades.reduce((s, t) => s + t.estValueUsd, 0);
   const dep = p.execution.chainId ? getDeployment(p.execution.chainId) : getDeployment(agent.treasury.onchain.chainId);
   const execBusy = !["idle", "done", "error"].includes(exec.phase);
+  const realFunds = isMainnet(p.execution.chainId);
 
   async function decide(action: "approve" | "reject") {
     setBusy(action);
@@ -270,15 +273,17 @@ function ProposalDetail({ id }: { id: string }) {
       {mode === "live" && p.status === "approved" && p.execution.actions && !p.execution.onchainProposalId && agent.treasury.onchain.agentId && (
         <section className="mt-6">
           <Notice tone="blue" title="Step 2 — record your approval onchain">ApprovalManager.proposeAndApprove commits the exact actions (hash {p.execution.actionsHash?.slice(0, 10)}…) under your wallet. Execution is a separate step.</Notice>
-          <Button className="mt-3" variant="accent" loading={execBusy} onClick={() => exec.run("propose_and_approve", agent.treasury.onchain.agentId!)}>Submit onchain approval</Button>
+          {realFunds && <RealFundsConfirm className="mt-3" checked={ack} onChange={setAck} action="Approving these swaps onchain" />}
+          <Button className="mt-3" variant="accent" loading={execBusy} disabled={realFunds && !ack} onClick={() => exec.run("propose_and_approve", agent.treasury.onchain.agentId!)}>Submit onchain approval</Button>
           <TxStatus phase={exec.phase} error={exec.error} hash={exec.hash} chainId={p.execution.chainId} />
         </section>
       )}
       {mode === "live" && p.status === "awaiting_execution" && (
         <section className="mt-6">
+          {realFunds && <RealFundsConfirm className="mb-3" checked={ack} onChange={setAck} action="Executing these swaps" />}
           <Notice tone="blue" title="Step 3 — execute">The treasury executes only these approved actions through the allowlisted adapter, enforcing trade and daily limits onchain.</Notice>
           <div className="mt-3 flex gap-2">
-            <Button variant="accent" loading={execBusy} onClick={() => exec.run("execute", agent.treasury.onchain.agentId!)}>Execute onchain</Button>
+            <Button variant="accent" loading={execBusy} disabled={realFunds && !ack} onClick={() => exec.run("execute", agent.treasury.onchain.agentId!)}>Execute onchain</Button>
             <Button variant="danger" disabled={execBusy} onClick={() => exec.run("reject", agent.treasury.onchain.agentId!)}>Revoke approval</Button>
           </div>
           <TxStatus phase={exec.phase} error={exec.error} hash={exec.hash} chainId={p.execution.chainId} />

@@ -25,6 +25,9 @@ export interface Deployment {
   testnetUSD?: `0x${string}`;
   testnetSwapAdapter?: `0x${string}`;
   testnetStocks?: Record<string, `0x${string}`>;
+  /** Production execution route (e.g. UniswapV3Adapter on Base mainnet). */
+  swapAdapter?: `0x${string}`;
+  swapAdapterKind?: string;
 }
 
 // NEXT_PUBLIC_* values must be referenced literally so Next.js can inline them in the client bundle.
@@ -80,6 +83,8 @@ export function explorerAddress(chainId: number | undefined, addr: string): stri
   if (chainId === baseSepolia.id) return `https://sepolia.basescan.org/address/${addr}`;
   return null;
 }
+
+export const isMainnet = (chainId: number | undefined) => chainId === base.id;
 
 export function chainName(chainId: number | undefined): string {
   if (chainId === base.id) return "Base";

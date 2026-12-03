@@ -3,3 +3,4 @@ cache/
 broadcast/*/31337/
 .env
 deployments/31337.json
+broadcast/

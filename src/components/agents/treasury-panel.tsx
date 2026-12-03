@@ -4,7 +4,8 @@ import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAccount } from "wagmi";
 import { ArrowDownToLine, ArrowUpFromLine, Droplets, Landmark, Pause, Play, Rocket } from "lucide-react";
-import { chainName, configuredChainIds, denominationFor, explorerTx, getDeployment } from "@/lib/config/chains";
+import { chainName, configuredChainIds, denominationFor, explorerTx, getDeployment, isMainnet } from "@/lib/config/chains";
+import { RealFundsConfirm } from "./real-funds";
 import { PHASE_LABEL, useDeployTreasury, useTreasuryOps } from "@/lib/client/onchain";
 import { usd } from "@/lib/format";
 import { Address, Modal, OriginBadge } from "@/components/ui/bits";
@@ -42,6 +43,7 @@ export function DeployTreasuryCard({ agent }: { agent: Agent }) {
   const chains = configuredChainIds();
   const [chainId, setChainId] = useState<number>(chains.includes(agent.treasury.chainId) ? agent.treasury.chainId : chains[0]);
   const d = useDeployTreasury(agent, () => qc.invalidateQueries());
+  const [ack, setAck] = useState(false);
   if (agent.mode === "demo") return null;
   if (chains.length === 0) {
     return (
@@ -60,13 +62,14 @@ export function DeployTreasuryCard({ agent }: { agent: Agent }) {
           <p className="mt-0.5 text-[13px] text-muted">
             Registers this agent in AgentRegistry with its mandate hash and deploys a dedicated treasury owned by your wallet. Limits are enforced by the contract.
           </p>
+          {isMainnet(chainId) && <RealFundsConfirm className="mt-3" checked={ack} onChange={setAck} action="Deploying a treasury that will hold your assets" />}
           <div className="mt-3 flex flex-wrap items-center gap-2">
             {chains.length > 1 && (
               <select value={chainId} onChange={(e) => setChainId(Number(e.target.value))} className="h-9 rounded-full border border-line glass px-3 text-[13px]">
                 {chains.map((c) => <option key={c} value={c}>{chainName(c)}</option>)}
               </select>
             )}
-            <Button variant="accent" size="sm" disabled={!isConnected} loading={busy} onClick={() => d.deploy(chainId)}>
+            <Button variant="accent" size="sm" disabled={!isConnected || (isMainnet(chainId) && !ack)} loading={busy} onClick={() => d.deploy(chainId)}>
               Deploy on {chainName(chainId)}
             </Button>
             {getDeployment(chainId)?.testnetMocks && <Badge tone="amber">Testnet tokens — not real stocks</Badge>}
@@ -86,6 +89,8 @@ export function TreasuryPanel({ data }: { data: AgentDetail }) {
   const ops = useTreasuryOps(agent, () => qc.invalidateQueries());
   const [dialog, setDialog] = useState<null | "deposit" | "withdraw">(null);
   const [amount, setAmount] = useState("");
+  const [ack, setAck] = useState(false);
+  const mainnet = isMainnet(oc.chainId);
   const denom = oc.chainId ? denominationFor(oc.chainId) : null;
   const busy = !["idle", "done", "error"].includes(ops.phase);
 
@@ -142,9 +147,10 @@ export function TreasuryPanel({ data }: { data: AgentDetail }) {
           <Input type="number" min="0" step="0.01" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="1000" />
         </Field>
         {denom?.isTestnet && <p className="mt-2 text-xs text-warn">Testnet token with no real value.</p>}
+        {mainnet && dialog === "deposit" && <RealFundsConfirm className="mt-3" checked={ack} onChange={setAck} action="Depositing USDC into this treasury" />}
         <div className="mt-5 flex justify-end gap-2">
           <Button variant="ghost" onClick={() => setDialog(null)}>Cancel</Button>
-          <Button variant="primary" loading={busy} onClick={async () => { await ops.run(dialog!, amount); setDialog(null); }}>
+          <Button variant="primary" loading={busy} disabled={mainnet && dialog === "deposit" && !ack} onClick={async () => { await ops.run(dialog!, amount); setDialog(null); setAck(false); }}>
             {dialog === "deposit" ? "Approve & deposit" : "Withdraw"}
           </Button>
         </div>
