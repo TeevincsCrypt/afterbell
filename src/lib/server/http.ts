@@ -17,6 +17,12 @@ export function handler<P = Record<string, string>>(
       if (opts.auth !== false && !principal) {
         return NextResponse.json({ error: "Not signed in. Connect and verify your wallet, or open the demo." }, { status: 401 });
       }
+      // Serverless hosts without Supabase keep the file store in per-instance /tmp. Re-seed the demo workspace
+      // if this instance has never seen it, so a demo session never lands on an empty workspace.
+      if (principal?.mode === "demo") {
+        const { seedDemo } = await import("../demo/seed");
+        await seedDemo(principal);
+      }
       const params = ctx?.params ? await ctx.params : ({} as P);
       const out = await fn({ req, principal: principal!, params });
       return out instanceof Response ? out : NextResponse.json(out ?? { ok: true });
